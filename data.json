@@ -1,0 +1,18 @@
+[
+  {
+    "name": "nick",
+    "age": 19,
+    "email": "a@gmail.com",
+    "pin": 1234,
+    "accountNo": "@5TB21z",
+    "balance": 0
+  },
+  {
+    "name": "hinata",
+    "age": 21,
+    "email": "hinata@icloud.com",
+    "pin": 1234,
+    "accountNo": "7Wid21!",
+    "balance": 0
+  }
+]
