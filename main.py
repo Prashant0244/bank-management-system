@@ -63,7 +63,7 @@ class Bank:
 
         userdata = [i for i in Bank.data if i['accountNo'] == account and i['pin'] == pin]
 
-        if userdata == False:
+        if not userdata:
             print('account data not found')
         else:
             amount = int(input('how much you want to deposit:- '))
@@ -74,6 +74,24 @@ class Bank:
                 Bank.__update()
                 print('amount deposited successfully')
 
+    def withdraw_money(self):
+        account = input('please enter your account number:- ')
+        pin = int(input('please enter your pin:- '))
+
+        userdata = [i for i in Bank.data if i['accountNo'] == account and i['pin'] == pin]
+        
+        if not userdata:
+            print('sorry account data not found')
+        else:
+          print('your current available balance is', userdata[0]['balance'])
+          withdraw = int(input('how much you want to withdraw:- '))
+
+          if withdraw > userdata[0]['balance']:
+               print('entered amount is greater than available balance')
+          else:
+               userdata[0]['balance'] -= withdraw
+               Bank.__update()
+               print(f'withdraw successful and available balance is {userdata[0]['balance']}')
 
 print("Press 1 for creating an account")
 print("Press 2 for depositing the money")
@@ -88,6 +106,7 @@ user = Bank()
 
 if check == 1:
     user.create_account()
-
-if check == 2:
+elif check == 2:
     user.deposit_money()
+elif check == 3:
+    user.withdraw_money()
