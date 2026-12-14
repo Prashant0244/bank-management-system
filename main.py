@@ -93,6 +93,19 @@ class Bank:
                Bank.__update()
                print(f'withdraw successful and available balance is {userdata[0]['balance']}')
 
+    def show_details(self):
+        account = input('please enter your account number:- ')
+        pin = int(input('please enter your pin:- '))
+
+        userdata = [i for i in Bank.data if i['accountNo'] == account and i['pin'] == pin]
+
+        if not userdata:
+         print('sorry account data not found')
+        else:
+          #   print(userdata[0])
+            for key, values in userdata[0].items():
+                print(key,':', values)
+
 print("Press 1 for creating an account")
 print("Press 2 for depositing the money")
 print("Press 3 for withdrawing the money")
@@ -110,3 +123,5 @@ elif check == 2:
     user.deposit_money()
 elif check == 3:
     user.withdraw_money()
+elif check == 4:
+    user.show_details()
