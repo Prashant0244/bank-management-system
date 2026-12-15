@@ -136,6 +136,27 @@ class Bank:
             else:
                 print('invalid response')
 
+    def delete_account(self):
+        account = input('please enter your account number:- ')
+        pin = int(input('please enter your pin:- '))
+
+        userdata = [i for i in Bank.data if i['accountNo'] == account and i['pin'] == pin]
+
+        if not userdata:
+            print('account not found')
+        else:
+            check = input('press y to processed or press n to exit:- ')
+
+            if check == 'n' or check == 'N':
+                print('you cancelled it')
+            elif check == 'y' or check == 'Y':
+                index = Bank.data.index(userdata[0])
+                Bank.data.pop(index)
+                Bank.__update()
+                print('account successfully deleted')
+            else:
+                print('invalid input')
+
 print("Press 1 for creating an account")
 print("Press 2 for depositing the money")
 print("Press 3 for withdrawing the money")
@@ -157,3 +178,5 @@ elif check == 4:
     user.show_details()
 elif check == 5:
     user.update_details()
+elif check == 6:
+    user.delete_account()

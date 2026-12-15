@@ -1,1 +1,26 @@
-[{"name": "nick", "age": 19, "email": "nick@hotmail.com", "pin": 1234, "accountNo": "@5TB21z", "balance": 2000}, {"name": "hinata", "age": 21, "email": "hinata@icloud.com", "pin": 1234, "accountNo": "7Wid21!", "balance": 0}, {"name": "prashant", "age": 24, "email": "prashant@icloud.com", "pin": 1223, "accountNo": "&66WNH4", "balance": 9990}]
+[
+  {
+    "name": "nick",
+    "age": 19,
+    "email": "nick@hotmail.com",
+    "pin": 1234,
+    "accountNo": "@5TB21z",
+    "balance": 2000
+  },
+  {
+    "name": "hinata",
+    "age": 21,
+    "email": "hinata@icloud.com",
+    "pin": 1234,
+    "accountNo": "7Wid21!",
+    "balance": 0
+  },
+  {
+    "name": "prashant",
+    "age": 24,
+    "email": "prashant@icloud.com",
+    "pin": 1234,
+    "accountNo": "m3Ez40$",
+    "balance": 0
+  }
+]
