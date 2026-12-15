@@ -105,6 +105,36 @@ class Bank:
           #   print(userdata[0])
             for key, values in userdata[0].items():
                 print(key,':', values)
+                
+    def update_details(self):
+        account = input('please enter your account number:- ')
+        pin = int(input('please enter your pin:- '))
+
+        userdata = [i for i in Bank.data if i['accountNo'] == account and i['pin'] == pin]
+        
+        if not userdata:
+            print('sorry account data not found')
+        else:
+            print('press 1 to update name')
+            print('press 2 to update email')
+            print('press 3 to update pin')
+
+            check = int(input('tell your response:- '))
+
+            if check == 1:
+                userdata[0]['name'] = input('new name:- ')
+                user.__update()
+                print('your name updated')
+            elif check == 2:
+                userdata[0]['email'] = input('new email:- ')
+                user.__update()
+                print('your email updated')
+            elif check == 3:
+                userdata[0]['pin'] = int(input('new pin:- '))
+                user.__update()
+                print('your pin updated')
+            else:
+                print('invalid response')
 
 print("Press 1 for creating an account")
 print("Press 2 for depositing the money")
@@ -125,3 +155,5 @@ elif check == 3:
     user.withdraw_money()
 elif check == 4:
     user.show_details()
+elif check == 5:
+    user.update_details()
