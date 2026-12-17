@@ -1,26 +1,34 @@
 [
-  {
-    "name": "nick",
-    "age": 19,
-    "email": "nick@hotmail.com",
-    "pin": 1234,
-    "accountNo": "@5TB21z",
-    "balance": 2000
-  },
-  {
-    "name": "hinata",
-    "age": 21,
-    "email": "hinata@icloud.com",
-    "pin": 1234,
-    "accountNo": "7Wid21!",
-    "balance": 0
-  },
-  {
-    "name": "prashant",
-    "age": 24,
-    "email": "prashant@icloud.com",
-    "pin": 1234,
-    "accountNo": "m3Ez40$",
-    "balance": 0
-  }
+    {
+        "name": "nick",
+        "age": 19,
+        "email": "nick@hotmail.com",
+        "pin": "1234",
+        "accountNo": "@5TB21z",
+        "balance": 7000
+    },
+    {
+        "name": "hinata",
+        "age": 21,
+        "email": "hinata@icloud.com",
+        "pin": "1234",
+        "accountNo": "7Wid21!",
+        "balance": 10000
+    },
+    {
+        "name": "prashant",
+        "age": 24,
+        "email": "prashant@icloud.com",
+        "pin": "1234",
+        "accountNo": "m3Ez40$",
+        "balance": 0
+    },
+    {
+        "name": "raj",
+        "age": 20,
+        "email": "raj@gmail.com",
+        "pin": "1234",
+        "accountNo": "*1IE13Q",
+        "balance": 0
+    }
 ]

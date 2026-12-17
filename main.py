@@ -1,182 +1,348 @@
 import json
-import random
+import secrets
 import string
 from pathlib import Path
 
 
 class Bank:
+
     database = "data.json"
     data = []
 
-    try:
-        if Path(database).exists():
-            with open(database, "r") as fs:
-                data = json.loads(fs.read())
-        else:
-            print("no such file exist")
+    # Load existing data
+    @classmethod
+    def __load_data(cls):
 
-    except Exception as err:
-        print(f"an exception occurred as {err}")
+        file = Path(cls.database)
 
+        if file.exists():
+            try:
+                with open(file, "r") as fs:
+                    cls.data = json.load(fs)
+
+                # Convert old integer PINs to strings
+                for account in cls.data:
+                    account["pin"] = str(account["pin"])
+
+            except (json.JSONDecodeError, OSError) as err:
+                print(f"Error loading database: {err}")
+
+    # Save data
     @classmethod
     def __update(cls):
-        with open(cls.database, "w") as fs:
-            fs.write(json.dumps(cls.data))
 
+        with open(cls.database, "w") as fs:
+            json.dump(cls.data, fs, indent=4)
+
+    # Generate account number
     @classmethod
     def __account_generate(cls):
-        alpha = random.choices(string.ascii_letters, k=3)
-        num = random.choices(string.digits, k=3)
-        spchar = random.choices("!@#$%^&*", k=1)
-        id = alpha + num + spchar
-        random.shuffle(id)
-        return "".join(id)
 
+        while True:
+
+            alpha = [secrets.choice(string.ascii_uppercase) for _ in range(3)]
+
+            num = [secrets.choice(string.digits) for _ in range(3)]
+
+            spchar = secrets.choice("!@#$%^&*")
+
+            account_id = alpha + num + [spchar]
+
+            secrets.SystemRandom().shuffle(account_id)
+
+            account_id = "".join(account_id)
+
+            if not any(
+                account["accountNo"] == account_id
+                for account in cls.data
+            ):
+                return account_id
+
+    # Find account
+    @classmethod
+    def __find_account(cls, account_no, pin):
+
+        for account in cls.data:
+
+            if (
+                account["accountNo"] == account_no
+                and account["pin"] == pin
+            ):
+                return account
+
+        return None
+
+    # Authenticate user
+    @classmethod
+    def __authenticate(cls):
+
+        account = input("Enter your account number: ")
+        pin = input("Enter your 4-digit PIN: ")
+
+        if not pin.isdigit() or len(pin) != 4:
+            print("Invalid PIN format")
+            return None
+
+        userdata = cls.__find_account(account, pin)
+
+        if userdata is None:
+            print("Account not found or incorrect PIN")
+            return None
+
+        return userdata
+
+    # Create account
     def create_account(self):
+
+        name = input("Enter your name: ").strip()
+        age = input("Enter your age: ").strip()
+        email = input("Enter your email: ").strip().lower()
+        pin = input("Enter your 4-digit PIN: ").strip()
+
+        # Validate age
+        if not age.isdigit() or int(age) < 18:
+            print("You must be at least 18 years old")
+            return
+
+        # Validate PIN
+        if not pin.isdigit() or len(pin) != 4:
+            print("PIN must contain exactly 4 digits")
+            return
+
+        # Validate email
+        allowed_domains = ("gmail.com", "icloud.com", "outlook.com")
+
+        if email.count("@") != 1:
+            print("Invalid email")
+            return
+
+        domain = email.split("@")[1]
+
+        if domain not in allowed_domains or not email.split("@")[0]:
+            print("Only Gmail, iCloud and Outlook are supported")
+            return
+
         info = {
-            "name": input("tell your name:- "),
-            "age": int(input("tell your age:- ")),
-            "email": input("tell your email:- "),
-            "pin": int(input("tell your 4 digit pin:- ")),
+            "name": name,
+            "age": int(age),
+            "email": email,
+            "pin": pin,
             "accountNo": Bank.__account_generate(),
-            "balance": 0,
+            "balance": 0
         }
 
-        if info["age"] < 18 or len(str(info["pin"])) != 4:
-            print("you can not create an account")
-        elif "@" not in info["email"] or "." not in info["email"]:
-            print("Invalid email")
-        elif not info["email"].endswith(("gmail.com", "icloud.com", "outlook.com")):
-            print("only gmail, icloud and outlook are supported.")
-        else:
-            for category, detail in info.items():
-                print(f"{category}: {detail}")
-            print(f'please note your account number:- {info["accountNo"]}')
+        Bank.data.append(info)
+        Bank.__update()
 
-            Bank.data.append(info)
+        print("\nAccount created successfully!")
+        print("Your account number:", info["accountNo"])
+
+    # Deposit money
+    def deposit_money(self):
+
+        userdata = Bank.__authenticate()
+
+        if userdata is None:
+            return
+
+        try:
+            amount = int(input("Enter deposit amount: "))
+
+            if not 0 < amount <= 10000:
+                print("Amount must be between 1 and 10000")
+                return
+
+            userdata["balance"] += amount
 
             Bank.__update()
 
-    def deposit_money(self):
-        account = input("tell your account number:- ")
-        pin = int(input("tell your 4 digit pin:- "))
+            print("Amount deposited successfully!")
+            print("Available balance:", userdata["balance"])
 
-        userdata = [i for i in Bank.data if i['accountNo'] == account and i['pin'] == pin]
+        except ValueError:
+            print("Please enter a valid amount")
 
-        if not userdata:
-            print('account data not found')
-        else:
-            amount = int(input('how much you want to deposit:- '))
-            if amount >= 10000 or amount < 0:
-                print('amount should be between 0 to 10000')
-            else:
-                userdata[0]['balance'] += amount
-                Bank.__update()
-                print('amount deposited successfully')
-
+    # Withdraw money
     def withdraw_money(self):
-        account = input('please enter your account number:- ')
-        pin = int(input('please enter your pin:- '))
 
-        userdata = [i for i in Bank.data if i['accountNo'] == account and i['pin'] == pin]
-        
-        if not userdata:
-            print('sorry account data not found')
-        else:
-          print('your current available balance is', userdata[0]['balance'])
-          withdraw = int(input('how much you want to withdraw:- '))
+        userdata = Bank.__authenticate()
 
-          if withdraw > userdata[0]['balance']:
-               print('entered amount is greater than available balance')
-          else:
-               userdata[0]['balance'] -= withdraw
-               Bank.__update()
-               print(f'withdraw successful and available balance is {userdata[0]['balance']}')
+        if userdata is None:
+            return
 
+        try:
+            amount = int(input("Enter withdrawal amount: "))
+
+            if amount <= 0:
+                print("Amount must be greater than zero")
+                return
+
+            if amount > userdata["balance"]:
+                print("Insufficient balance")
+                return
+
+            userdata["balance"] -= amount
+
+            Bank.__update()
+
+            print("Withdrawal successful!")
+            print("Available balance:", userdata["balance"])
+
+        except ValueError:
+            print("Please enter a valid amount")
+
+    # Show account details
     def show_details(self):
-        account = input('please enter your account number:- ')
-        pin = int(input('please enter your pin:- '))
 
-        userdata = [i for i in Bank.data if i['accountNo'] == account and i['pin'] == pin]
+        userdata = Bank.__authenticate()
 
-        if not userdata:
-         print('sorry account data not found')
-        else:
-          #   print(userdata[0])
-            for key, values in userdata[0].items():
-                print(key,':', values)
-                
+        if userdata is None:
+            return
+
+        print("\n----- ACCOUNT DETAILS -----")
+
+        for key, value in userdata.items():
+
+            # Never display PIN
+            if key != "pin":
+                print(f"{key}: {value}")
+
+    # Update account details
     def update_details(self):
-        account = input('please enter your account number:- ')
-        pin = int(input('please enter your pin:- '))
 
-        userdata = [i for i in Bank.data if i['accountNo'] == account and i['pin'] == pin]
-        
-        if not userdata:
-            print('sorry account data not found')
+        userdata = Bank.__authenticate()
+
+        if userdata is None:
+            return
+
+        print("\n1. Update name")
+        print("2. Update email")
+        print("3. Update PIN")
+
+        choice = input("Enter your choice: ")
+
+        if choice == "1":
+
+            name = input("Enter new name: ").strip()
+
+            if not name:
+                print("Name cannot be empty")
+                return
+
+            userdata["name"] = name
+
+        elif choice == "2":
+
+            email = input("Enter new email: ").strip().lower()
+
+            allowed_domains = ("gmail.com", "icloud.com", "outlook.com")
+
+            if email.count("@") != 1:
+                print("Invalid email")
+                return
+
+            domain = email.split("@")[1]
+
+            if domain not in allowed_domains or not email.split("@")[0]:
+                print("Unsupported email")
+                return
+
+            userdata["email"] = email
+
+        elif choice == "3":
+
+            pin = input("Enter new 4-digit PIN: ")
+
+            if not pin.isdigit() or len(pin) != 4:
+                print("PIN must contain exactly 4 digits")
+                return
+
+            userdata["pin"] = pin
+
         else:
-            print('press 1 to update name')
-            print('press 2 to update email')
-            print('press 3 to update pin')
+            print("Invalid choice")
+            return
 
-            check = int(input('tell your response:- '))
+        Bank.__update()
 
-            if check == 1:
-                userdata[0]['name'] = input('new name:- ')
-                user.__update()
-                print('your name updated')
-            elif check == 2:
-                userdata[0]['email'] = input('new email:- ')
-                user.__update()
-                print('your email updated')
-            elif check == 3:
-                userdata[0]['pin'] = int(input('new pin:- '))
-                user.__update()
-                print('your pin updated')
-            else:
-                print('invalid response')
+        print("Account details updated successfully!")
 
+    # Delete account
     def delete_account(self):
-        account = input('please enter your account number:- ')
-        pin = int(input('please enter your pin:- '))
 
-        userdata = [i for i in Bank.data if i['accountNo'] == account and i['pin'] == pin]
+        userdata = Bank.__authenticate()
 
-        if not userdata:
-            print('account not found')
+        if userdata is None:
+            return
+
+        confirm = input(
+            "Are you sure you want to delete your account? (y/n): "
+        ).lower()
+
+        if confirm == "y":
+
+            Bank.data.remove(userdata)
+
+            Bank.__update()
+
+            print("Account deleted successfully!")
+
+        elif confirm == "n":
+
+            print("Account deletion cancelled")
+
         else:
-            check = input('press y to processed or press n to exit:- ')
+            print("Invalid input")
 
-            if check == 'n' or check == 'N':
-                print('you cancelled it')
-            elif check == 'y' or check == 'Y':
-                index = Bank.data.index(userdata[0])
-                Bank.data.pop(index)
-                Bank.__update()
-                print('account successfully deleted')
-            else:
-                print('invalid input')
 
-print("Press 1 for creating an account")
-print("Press 2 for depositing the money")
-print("Press 3 for withdrawing the money")
-print("Press 4 for account details")
-print("Press 5 for updating account details")
-print("Press 6 for deleting your account")
+# Load database
+Bank._Bank__load_data()
 
-check = int(input("tell your response:- "))
 
-user = Bank()
+# Main menu
+def main():
 
-if check == 1:
-    user.create_account()
-elif check == 2:
-    user.deposit_money()
-elif check == 3:
-    user.withdraw_money()
-elif check == 4:
-    user.show_details()
-elif check == 5:
-    user.update_details()
-elif check == 6:
-    user.delete_account()
+    user = Bank()
+
+    while True:
+
+        print("\n========== BANK MANAGEMENT SYSTEM ==========")
+
+        print("1. Create an account")
+        print("2. Deposit money")
+        print("3. Withdraw money")
+        print("4. Show account details")
+        print("5. Update account details")
+        print("6. Delete account")
+        print("7. Exit")
+
+        choice = input("\nEnter your choice: ")
+
+        if choice == "1":
+            user.create_account()
+
+        elif choice == "2":
+            user.deposit_money()
+
+        elif choice == "3":
+            user.withdraw_money()
+
+        elif choice == "4":
+            user.show_details()
+
+        elif choice == "5":
+            user.update_details()
+
+        elif choice == "6":
+            user.delete_account()
+
+        elif choice == "7":
+            print("Thank you for using our banking system!")
+            break
+
+        else:
+            print("Invalid choice. Please try again.")
+
+
+if __name__ == "__main__":
+    main()
